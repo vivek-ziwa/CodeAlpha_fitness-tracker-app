@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseTrack — Fitness Tracker App</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div>
+          <h1>PulseTrack</h1>
+          <p class="subtitle">Daily &amp; Weekly Fitness Tracker</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="date-picker-wrap" for="selected-date">
+          <span>Viewing</span>
+          <input type="date" id="selected-date" aria-label="Selected dashboard date" />
+        </label>
+        <button type="button" class="btn btn-primary" id="open-quick-log-btn">+ Log Activity</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Main sections">
+      <button type="button" class="tab active" data-tab="dashboard">Dashboard</button>
+      <button type="button" class="tab" data-tab="log">Log Activity</button>
+      <button type="button" class="tab" data-tab="history">Activity History</button>
+      <button type="button" class="tab" data-tab="goals">Goals</button>
+    </nav>
+
+    <main>
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Daily Steps</span>
+              <span class="kpi-pill pill-emerald" id="steps-pct">0%</span>
+            </div>
+            <div class="kpi-value" id="daily-steps">0</div>
+            <div class="kpi-target" id="daily-steps-target">Goal: 10,000 steps</div>
+            <div class="progress-track">
+              <div class="progress-fill fill-emerald" id="steps-progress" style="width: 0%"></div>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Calories Burned</span>
+              <span class="kpi-pill pill-orange" id="calories-pct">0%</span>
+            </div>
+            <div class="kpi-value"><span id="daily-calories">0</span> <small>kcal</small></div>
+            <div class="kpi-target" id="daily-calories-target">Goal: 600 kcal</div>
+            <div class="progress-track">
+              <div class="progress-fill fill-orange" id="calories-progress" style="width: 0%"></div>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Active Workout Time</span>
+              <span class="kpi-pill pill-indigo" id="minutes-pct">0%</span>
+            </div>
+            <div class="kpi-value"><span id="daily-minutes">0</span> <small>min</small></div>
+            <div class="kpi-target" id="daily-minutes-target">Goal: 45 min</div>
+            <div class="progress-track">
+              <div class="progress-fill fill-indigo" id="minutes-progress" style="width: 0%"></div>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Weekly Workouts</span>
+              <span class="kpi-pill pill-violet" id="weekly-workouts-pct">0%</span>
+            </div>
+            <div class="kpi-value"><span id="weekly-workouts">0</span> <small id="weekly-workouts-goal-inline">/ 5</small></div>
+            <div class="kpi-target" id="daily-workouts-note">0 workouts today</div>
+            <div class="progress-track">
+              <div class="progress-fill fill-violet" id="weekly-workouts-progress" style="width: 0%"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h2>7-Day Progress</h2>
+                <p class="panel-sub" id="weekly-range-label">Rolling 7-day summary</p>
+              </div>
+              <div class="segmented" role="group" aria-label="Weekly chart metric">
+                <button type="button" class="seg-btn active" data-metric="steps">Steps</button>
+                <button type="button" class="seg-btn" data-metric="calories">Calories</button>
+                <button type="button" class="seg-btn" data-metric="duration_minutes">Minutes</button>
+              </div>
+            </div>
+
+            <div class="weekly-summary-strip">
+              <div>
+                <span class="strip-label">7-Day Steps</span>
+                <strong id="weekly-total-steps">0</strong>
+              </div>
+              <div>
+                <span class="strip-label">7-Day Calories</span>
+                <strong id="weekly-total-calories">0 kcal</strong>
+              </div>
+              <div>
+                <span class="strip-label">7-Day Active Time</span>
+                <strong id="weekly-total-minutes">0 min</strong>
+              </div>
+              <div>
+                <span class="strip-label">Daily Avg Steps</span>
+                <strong id="weekly-avg-steps">0</strong>
+              </div>
+            </div>
+
+            <div class="chart-container" id="weekly-chart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Workout Breakdown</h2>
+                <p class="panel-sub">Calories &amp; time by exercise (7 days)</p>
+              </div>
+            </div>
+            <div id="breakdown-list" class="breakdown-list"></div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Recent Fitness Records</h2>
+              <p class="panel-sub">Saved locally in SQLite</p>
+            </div>
+            <button type="button" class="btn btn-ghost" data-jump-tab="history">View All</button>
+          </div>
+          <div id="recent-list" class="activity-list"></div>
+        </article>
+      </section>
+
+      <!-- LOG ACTIVITY VIEW -->
+      <section id="view-log" class="view">
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Log Fitness Activity</h2>
+                <p class="panel-sub">Manually add workouts or daily steps</p>
+              </div>
+            </div>
+
+            <form id="activity-form" class="form-stack">
+              <div class="category-switch" role="group" aria-label="Activity type">
+                <button type="button" class="cat-btn active" data-category="workout">Workout Session</button>
+                <button type="button" class="cat-btn" data-category="steps">Daily Steps</button>
+              </div>
+              <input type="hidden" id="form-category" value="workout" />
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="form-date">Date</label>
+                  <input type="date" id="form-date" required />
+                </div>
+                <div class="field" id="exercise-type-field">
+                  <label for="form-exercise">Exercise Type</label>
+                  <input
+                    type="text"
+                    id="form-exercise"
+                    list="exercise-presets"
+                    placeholder="e.g., Running, Cycling, Yoga"
+                    value="Running"
+                    required
+                  />
+                  <datalist id="exercise-presets">
+                    <option value="Running"></option>
+                    <option value="Walking"></option>
+                    <option value="Cycling"></option>
+                    <option value="Strength Training"></option>
+                    <option value="HIIT"></option>
+                    <option value="Yoga"></option>
+                    <option value="Swimming"></option>
+                    <option value="Daily Steps"></option>
+                  </datalist>
+                </div>
+              </div>
+
+              <div class="quick-chips" id="workout-chips" aria-label="Quick exercise presets">
+                <button type="button" class="chip" data-ex="Running">Running</button>
+                <button type="button" class="chip" data-ex="Walking">Walking</button>
+                <button type="button" class="chip" data-ex="Cycling">Cycling</button>
+                <button type="button" class="chip" data-ex="Strength Training">Strength</button>
+                <button type="button" class="chip" data-ex="HIIT">HIIT</button>
+                <button type="button" class="chip" data-ex="Yoga">Yoga</button>
+                <button type="button" class="chip" data-ex="Swimming">Swimming</button>
+              </div>
+
+              <div class="form-row three-col">
+                <div class="field">
+                  <label for="form-duration">Workout Time (min)</label>
+                  <input type="number" id="form-duration" min="0" max="1440" value="30" />
+                </div>
+                <div class="field">
+                  <label for="form-calories">Calories Burned (kcal)</label>
+                  <input type="number" id="form-calories" min="0" max="20000" value="250" />
+                </div>
+                <div class="field">
+                  <label for="form-steps">Steps (optional)</label>
+                  <input type="number" id="form-steps" min="0" max="200000" value="0" />
+                </div>
+              </div>
+
+              <div class="estimate-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="estimate-calories-btn">
+                  Estimate Calories Automatically
+                </button>
+                <span class="hint-text">Estimates from exercise type, duration, or steps</span>
+              </div>
+
+              <div class="field">
+                <label for="form-notes">Notes (optional)</label>
+                <textarea id="form-notes" rows="2" maxlength="300" placeholder="How did the session feel?"></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Activity</button>
+                <button type="reset" class="btn btn-ghost" id="reset-form-btn">Clear</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel info-panel">
+            <h2>Quick Tips</h2>
+            <ul class="tips-list">
+              <li>
+                <strong>Log workouts &amp; steps separately or together:</strong> A run can record workout time, calories burned, and step count in one entry.
+              </li>
+              <li>
+                <strong>Track progress over time:</strong> Switch the date selector at the top to view any day's totals alongside its 7-day rolling graphs.
+              </li>
+              <li>
+                <strong>Persistent SQLite storage:</strong> Every entry is immediately stored in <code>fitness.db</code> and remains available across restarts.
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section id="view-history" class="view">
+        <article class="panel">
+          <div class="panel-header history-header">
+            <div>
+              <h2>Activity History</h2>
+              <p class="panel-sub">Search, filter, edit, or delete logged records</p>
+            </div>
+            <div class="history-filters">
+              <input type="search" id="history-search" placeholder="Search exercise or notes..." />
+              <select id="history-category" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <option value="workout">Workouts</option>
+                <option value="steps">Steps</option>
+              </select>
+              <input type="date" id="history-date" aria-label="Filter by date" />
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-filters-btn">Reset</button>
+            </div>
+          </div>
+
+          <div id="history-list" class="activity-list"></div>
+        </article>
+      </section>
+
+      <!-- GOALS VIEW -->
+      <section id="view-goals" class="view">
+        <article class="panel goals-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Daily &amp; Weekly Goals</h2>
+              <p class="panel-sub">Customize the targets used across your dashboard progress bars and charts</p>
+            </div>
+          </div>
+
+          <form id="goals-form" class="form-stack">
+            <div class="form-row">
+              <div class="field">
+                <label for="goal-steps">Daily Steps Target</label>
+                <input type="number" id="goal-steps" min="100" max="100000" required />
+              </div>
+              <div class="field">
+                <label for="goal-calories">Daily Calories Burned Target (kcal)</label>
+                <input type="number" id="goal-calories" min="50" max="10000" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="goal-minutes">Daily Active Minutes Target</label>
+                <input type="number" id="goal-minutes" min="5" max="600" required />
+              </div>
+              <div class="field">
+                <label for="goal-weekly-workouts">Weekly Workouts Target</label>
+                <input type="number" id="goal-weekly-workouts" min="1" max="35" required />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Goals</button>
+            </div>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- EDIT ACTIVITY MODAL -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="edit-modal-title">Edit Activity</h2>
+        <button type="button" class="icon-btn" id="close-edit-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="edit-form" class="form-stack">
+        <input type="hidden" id="edit-id" />
+        <div class="form-row">
+          <div class="field">
+            <label for="edit-category">Category</label>
+            <select id="edit-category">
+              <option value="workout">Workout</option>
+              <option value="steps">Steps</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-date">Date</label>
+            <input type="date" id="edit-date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-exercise">Exercise Type</label>
+          <input type="text" id="edit-exercise" required />
+        </div>
+        <div class="form-row three-col">
+          <div class="field">
+            <label for="edit-duration">Minutes</label>
+            <input type="number" id="edit-duration" min="0" required />
+          </div>
+          <div class="field">
+            <label for="edit-calories">Calories</label>
+            <input type="number" id="edit-calories" min="0" required />
+          </div>
+          <div class="field">
+            <label for="edit-steps">Steps</label>
+            <input type="number" id="edit-steps" min="0" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-notes">Notes</label>
+          <textarea id="edit-notes" rows="2" maxlength="300"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Update Record</button>
+          <button type="button" class="btn btn-ghost" id="cancel-edit-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
